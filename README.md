@@ -91,3 +91,7 @@ rien n'est envoyé ailleurs. Les commandes de gestion (`add`, `edit`,
 `delete`) et le menu contextuel répondent en privé par défaut ; pense à
 sécuriser l'accès au fichier `alters.db` si plusieurs personnes utilisent le
 bot.
+
+## Licence
+
+Ce projet est distribué sous licence MIT — voir le fichier [LICENSE](LICENSE).
