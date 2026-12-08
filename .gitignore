@@ -1,0 +1,5 @@
+.env
+alters.db
+venv/
+__pycache__/
+*.pyc

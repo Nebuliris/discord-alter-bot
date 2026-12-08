@@ -1,0 +1,9 @@
+services:
+  alter-bot:
+    build: .
+    container_name: alter-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
