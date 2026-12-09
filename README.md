@@ -1,27 +1,29 @@
-# Bot Discord — Système d'alters (TDI / pluriel)
+# Discord Bot — Alter System (DID / plural)
 
-Bot inspiré de PluralKit, entièrement en commandes slash (`/`) et formulaires
-Discord (Modals) pour l'ajout/modification d'alters. Un menu contextuel sur
-le profil des personnes permet de voir qui est au front.
+A bot inspired by PluralKit, built entirely on slash commands (`/`) and Discord
+forms (modals) for adding and editing alters. A context menu on people's
+profiles shows who is currently fronting.
+
+> The bot's interface (command options, forms, replies) is in French.
 
 ## Installation
 
 ```bash
 python -m venv venv
-source venv/bin/activate  # Windows : venv\Scripts\activate
+source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
 ## Configuration
 
-1. Crée une application sur https://discord.com/developers/applications
-2. Onglet **Bot** → active l'intent **MESSAGE CONTENT INTENT** (nécessaire pour proxier les messages)
-3. Invite le bot avec les scopes `bot` **et** `applications.commands`, et au minimum les permissions :
-   - Gérer les webhooks (Manage Webhooks)
-   - Gérer les messages (Manage Messages)
-   - Envoyer des messages / Joindre des fichiers
-   - Utiliser les commandes d'application
-4. Copie `.env.example` en `.env` et complète-le :
+1. Create an application at https://discord.com/developers/applications
+2. In the **Bot** tab, enable **MESSAGE CONTENT INTENT** (needed to proxy messages)
+3. Invite the bot with the `bot` **and** `applications.commands` scopes, and at least these permissions:
+   - Manage Webhooks
+   - Manage Messages
+   - Send Messages / Attach Files
+   - Use Application Commands
+4. Copy `.env.example` to `.env` and fill it in:
 
 ```bash
 copy .env.example .env    # Windows
@@ -29,69 +31,66 @@ cp .env.example .env      # macOS / Linux
 ```
 
 ```env
-DISCORD_TOKEN=ton_token_ici
-# Optionnel : ID d'un serveur pour synchroniser les commandes instantanément
-# pendant les tests (sans ça, la synchro globale peut prendre jusqu'à 1h)
+DISCORD_TOKEN=your_token_here
+# Optional: a server ID to sync commands instantly while testing
+# (without it, global sync can take up to an hour)
 GUILD_ID=123456789012345678
 ```
 
-Le fichier `.env` est chargé automatiquement par le bot (via `python-dotenv`)
-et ne doit **jamais** être partagé ou versionné (il est déjà dans
-`.gitignore`).
+The bot loads the `.env` file automatically (through `python-dotenv`). It must
+**never** be shared or committed (it is already in `.gitignore`).
 
-5. Lance le bot :
+5. Start the bot:
 
 ```bash
 python bot.py
 ```
 
-La base SQLite (`alters.db`) est créée automatiquement au premier lancement.
+The SQLite database (`alters.db`) is created automatically on first launch.
 
-## Commandes slash
+## Slash commands
 
-| Commande | Description |
+| Command | Description |
 |---|---|
-| `/alter add` | Ouvre un **formulaire** (nom, avatar, description, couleur) pour créer un alter |
-| `/alter edit nom:<...>` | Ouvre un **formulaire pré-rempli** pour modifier un alter existant |
-| `/alter delete nom:<...>` | Supprime un alter |
-| `/alter list [public]` | Liste tes alters (privé par défaut, `public:True` pour l'afficher dans le salon) |
-| `/alter info nom:<...> [public]` | Détails d'un alter |
-| `/switch nom:<...>` | Met cet alter au front (ou `out` pour retirer le front) |
-| `/front` | Affiche qui est actuellement au front, pour toi-même |
+| `/alter add` | Opens a **form** (name, avatar, description, colour) to create an alter |
+| `/alter edit nom:<...>` | Opens a **pre-filled form** to edit an existing alter |
+| `/alter delete nom:<...>` | Deletes an alter |
+| `/alter list [public]` | Lists your alters (private by default, `public:True` to show it in the channel) |
+| `/alter info nom:<...> [public]` | Shows an alter's details |
+| `/switch nom:<...>` | Puts this alter in front (or `out` to clear the front) |
+| `/front` | Shows who is currently fronting, for yourself |
 
-Les champs `nom` proposent une **autocomplétion** avec tes propres alters.
+`nom` means "name". The `nom` options **autocomplete** with your own alters.
 
-## Menu contextuel « Front actuel »
+## "Front actuel" context menu
 
-Clic droit (ou appui long sur mobile) sur le **profil ou le message** d'une
-personne → **Applications** → **Front actuel**.
+Right-click (or long-press on mobile) a person's **profile or message**, then
+**Apps**, then **Front actuel** ("current front").
 
-Cela affiche qui est actuellement au front pour cette personne, sans avoir à
-taper de commande. La réponse est **privée** (visible seulement par la
-personne qui consulte) par défaut, pour ne pas exposer publiquement cette
-information dans le salon — si tu préfères que ce soit visible par tout le
-monde, retire `ephemeral=True` dans `front_context_menu` (fonction dans
-`bot.py`).
+This shows who is currently fronting for that person, without typing a
+command. By default the reply is **private** (only the person checking can see
+it), so this information isn't exposed publicly in the channel. If you would
+rather everyone could see it, remove `ephemeral=True` in `front_context_menu`
+(a function in `bot.py`).
 
-## Fonctionnement du proxy
+## How proxying works
 
-Tant qu'un alter est au front (`/switch nom`) :
-- chaque message envoyé dans un salon texte est supprimé ;
-- il est republié via un webhook, avec le pseudo et l'avatar de l'alter ;
-- les pièces jointes sont conservées.
+While an alter is in front (`/switch nom`):
+- every message you send in a text channel is deleted;
+- it is reposted through a webhook, with the alter's name and avatar;
+- attachments are kept.
 
-Le front est **par utilisateur**, pas par salon : il s'applique sur tous les
-serveurs où le bot est présent, jusqu'à `/switch out`.
+The front is **per user**, not per channel: it applies on every server the bot
+is on, until `/switch out`.
 
-## Notes de confidentialité
+## Privacy notes
 
-Toutes les données (alters, avatars, descriptions, front actuel) sont
-stockées localement dans `alters.db`, sur la machine qui héberge le bot —
-rien n'est envoyé ailleurs. Les commandes de gestion (`add`, `edit`,
-`delete`) et le menu contextuel répondent en privé par défaut ; pense à
-sécuriser l'accès au fichier `alters.db` si plusieurs personnes utilisent le
-bot.
+All data (alters, avatars, descriptions, current front) is stored locally in
+`alters.db`, on the machine hosting the bot. Nothing is sent anywhere else.
+The management commands (`add`, `edit`, `delete`) and the context menu reply
+privately by default. If several people use the bot, make sure access to the
+`alters.db` file is secured.
 
-## Licence
+## License
 
-Ce projet est distribué sous licence MIT — voir le fichier [LICENSE](LICENSE).
+This project is released under the MIT license. See the [LICENSE](LICENSE) file.
